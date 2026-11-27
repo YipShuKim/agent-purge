@@ -684,6 +684,10 @@ function formatVerifyTime(raw) {
 }
 
 function verifyNote(h) {
+  // 桌面端没有 CLI 入口时，试跑连进程都起不来；不要画成一个失败的「没找到入口」
+  if (!h.bin) return installed(h)
+    ? pick('已检测到桌面端，但没有命令行入口，试跑不适用；改动请在 App 里验证。', 'Desktop app detected with no CLI entry, so a dry run does not apply; verify changes inside the app.')
+    : pick('本机没有可用的命令行入口，试跑不可用。', 'No usable CLI entry on this machine, so a dry run is unavailable.');
   const result = captureFor(h.id);
   if (!result) return pick('还没试过。试跑在临时环境里进行，不碰你正在用的窗口。', 'Not tested yet. Runs in an isolated temp dir without touching active windows.');
   const ev = evidenceOf(result);
@@ -856,8 +860,8 @@ function toolPanel(h) {
         node('h3', { class: 'panel-foot-title' }, pick('03 // 安全试跑', '03 // Dry-Run Verification'))
       ),
       node('div', { class: 'verify-bar' },
-        node('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-verify': h.id, disabled: !installed(h), title: pick('在临时目录里跑一次，不读取也不修改当前会话', 'Run once in an isolated temp dir without touching active sessions') }, pick('试跑一次', 'Verify Once')),
-        ev ? chip(ev.label, ev.chipClass) : null,
+        node('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-verify': h.id, disabled: !installed(h) || !h.bin, title: !installed(h) ? pick('在临时目录里跑一次，不读取也不修改当前会话', 'Run once in an isolated temp dir without touching active sessions') : !h.bin ? pick('已检测到桌面端但没有命令行入口；试跑需要启动 CLI，改动请在 App 里验证', 'Desktop app detected but no CLI entry; a dry run needs a CLI — verify changes inside the app') : pick('在临时目录里跑一次，不读取也不修改当前会话', 'Run once in an isolated temp dir without touching active sessions') }, pick('试跑一次', 'Verify Once')),
+        ev && h.bin ? chip(ev.label, ev.chipClass) : null,
         node('span', { class: 'verify-note' }, verifyNote(h))
       ),
       node('div', { class: 'panel-meta-row' },
