@@ -131,6 +131,7 @@ export const HARNESS_TITLES = {
 	continue: 'Continue CLI',
 	qoder: 'Qoder CLI',
 	kimi: 'Kimi Code',
+	mcode: 'MiniMax Code',
 	auggie: 'Auggie CLI',
 	goose: 'Goose',
 	qwen: 'Qwen Code',
