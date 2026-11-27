@@ -81,7 +81,7 @@ function icon(name, size = 14) {
   return svg;
 }
 
-const HARNESS_ICON_FILES = { pi: 'pi.png', 'pi-desktop': 'pi-desktop.png', claude: 'claude.ico', codex: 'codex.webp', omp: 'omp.png', dsh: 'dsh.ico', grok: 'grok.ico', hermes: 'hermes.ico', opencode: 'opencode.ico', opencode2: 'opencode2.ico', codebuddy: 'codebuddy.png', zcode: 'zcode.png', workbuddy: 'workbuddy.png', 'workbuddy-ai': 'workbuddy.png', kilo: 'kilo.png', antigravity: 'antigravity.png', continue: 'continue.png', qoder: 'qoder.png', kimi: 'kimi.png', auggie: 'auggie.png', goose: 'goose.png', qwen: 'qwen.png', kiro: 'kiro.ico', crush: 'crush.png' };
+const HARNESS_ICON_FILES = { pi: 'pi.png', 'pi-desktop': 'pi-desktop.png', claude: 'claude.ico', codex: 'codex.webp', omp: 'omp.png', dsh: 'dsh.ico', grok: 'grok.ico', hermes: 'hermes.ico', opencode: 'opencode.ico', opencode2: 'opencode2.ico', codebuddy: 'codebuddy.png', zcode: 'zcode.png', workbuddy: 'workbuddy.png', 'workbuddy-ai': 'workbuddy.png', kilo: 'kilo.png', antigravity: 'antigravity.png', continue: 'continue.png', qoder: 'qoder.png', kimi: 'kimi.png', auggie: 'auggie.png', goose: 'goose.png', qwen: 'qwen.png', kiro: 'kiro.ico', crush: 'crush.png', mcode: 'mcode.png' };
 const harnessIcon = (id, size = 22) => {
   const file = HARNESS_ICON_FILES[id];
   const big = size > 22 ? ' tool-icon-lg' : '';

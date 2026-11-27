@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { SESSION as DSH_SESSION, addPlugin, sessionSource } from "../lib/dsh.mjs";
-import { opencodePlugins, targets } from "../lib/persist.mjs";
+import { opencodePlugins, targets, install as persistInstall } from "../lib/persist.mjs";
 import { opencodeSource } from "../lib/opencode.mjs";
 import { dataHome } from "../lib/home.mjs";
 import { swapFile } from "../lib/restore.mjs";
@@ -11,6 +11,8 @@ import { installKilocode, uninstallKilocode } from "../lib/kilocode.mjs";
 import { antigravityBin, temporaryAntigravity } from "../lib/antigravity.mjs";
 import { AGENT_NAME as KIRO_AGENT, temporaryKiroAgent } from "../lib/kiro.mjs";
 import { kimiAgentFile, temporaryKimiAgent } from "../lib/kimi.mjs";
+import { mcodeDesktopCommand, mcodeDesktopInstalled } from "../lib/mcode.mjs";
+import { loadState, patchState, setArmed } from "../lib/state.mjs";
 
 function temporaryPlugin(harness, file, root, args) {
  let undo = null;
@@ -154,6 +156,46 @@ export const backends = {
 			setup: () => { if (!undo) undo = temporaryKimiAgent({ personaText }); },
 			cleanup: () => { if (undo) { undo(); undo = null; } },
 		};
+	},
+
+	// MiniMax Code（MCode）：没有 CLI，也没有能传 system prompt 的启动参数。
+	// 主 Agent 提示词每轮重拼，稳定注入点是全局 ~/.minimax/AGENTS.md（作为 user instructions，
+	// runtime 声明 OVERRIDE 默认行为）。启动前按当前人设/模式常驻刷新并登记 install，disarm 才能清理。
+	mcode: ({ personaPath, mode, root = dataHome() }) => {
+		const desk = mcodeDesktopCommand();
+		const note = "打开 MiniMax Code；已按当前人设刷新 ~/.minimax/AGENTS.md（每轮重拼注入、声明 OVERRIDE；下一轮或新会话生效）";
+		const setup = () => {
+			if (mode === "off" || !personaPath) {
+				console.log("[desktop] mode=off：不改动常驻 AGENTS.md");
+				return;
+			}
+			const r = persistInstall("mcode", { root, active: personaPath, mode });
+			if (r.error) throw new Error(`写入 AGENTS.md 失败：${r.error}`);
+			setArmed(root, "mcode", "install", true);
+			const st = loadState(root).state;
+			if ((st.disabledHarnesses ?? []).includes("mcode")) {
+				patchState(root, { disabledHarnesses: st.disabledHarnesses.filter((id) => id !== "mcode") });
+			}
+			console.log(`[desktop] ~/.minimax/AGENTS.md → ${r.file}（${r.action}）`);
+		};
+		if (!desk) {
+			return {
+				manual: [
+					"MiniMax Code 无 CLI，也没有能传 system prompt 的启动参数。",
+					"注入配方：agent-purge install mcode（写全局 ~/.minimax/AGENTS.md 托管块，每轮重拼时作为 user instructions 注入并声明 OVERRIDE）。",
+					"项目级：agent-purge project on mcode（写当前目录 AGENTS.md）。",
+				],
+			};
+		}
+		if (!mcodeDesktopInstalled()) {
+			return {
+				manual: [
+					"未检测到 MiniMax Code 桌面端。",
+					"装好后用 agent-purge install mcode 写全局 ~/.minimax/AGENTS.md，再从 App 打开即可。",
+				],
+			};
+		}
+		return { ...desk, note, setup };
 	},
 
 	// Auggie CLI：--rules 只是把内容追加进 rules[]（实测 identity 仍在）；

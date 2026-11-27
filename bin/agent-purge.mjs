@@ -1298,7 +1298,7 @@ function help() {
    证据     npm run test:harness；Web「验证与诊断」展示请求角色与宿主残留
             配置写入不代表当前会话已读取；Codex 实际请求角色为 developer。
 
-harness: pi, opencode, opencode2, dsh, codex, claude, grok, omp, hermes, zcode, antigravity, codebuddy
+harness: pi, opencode, opencode2, dsh, codex, claude, grok, omp, hermes, zcode, antigravity, codebuddy, mcode
           opencode2 = @opencode/cli 2.x（v2 插件 API），dsh = DeepSeek Harness（cordis 插件，desktop/web/headless 三形态）。
 `,
 `agent-purge — One persona, many coding agents

@@ -775,6 +775,27 @@
         "append": 13975
       },
       "replaceScope": "identity-only"
+    },
+    "mcode": {
+      "class": "config",
+      "override": false,
+      "inject": true,
+      "hotSwitch": true,
+      "patch": false,
+      "launcher": "MiniMax Code（桌面端；无 CLI。全局 ~/.minimax/AGENTS.md 托管块，turn-system 每轮重拼时作为 user instructions 注入，runtime 声明 OVERRIDE 默认行为）",
+      "defaultSystemChars": 35383,
+      "purgedSystemChars": null,
+      "measuredVersion": "3.1.19（桌面端 / @mavis/local-runtime-v2）",
+      "verify": "runtime 静态断言：turn-system/agent-host/preparation 每轮读 <dataDir>/AGENTS.md（≤32KB，超限整段丢弃）与 <workspace>/AGENTS.md（旧名 CLAUDE.md 优先）；INSTRUCTIONS_CONTEXT_PREAMBLE 明确「OVERRIDE any default behavior」。本机 3.1.19 实测 system prompt ≈35,383 字符（llm-call.json），未抓注入后请求体",
+      "residue": "宿主身份句（agents/mavis/PERSONA.md「You run inside MiniMax Code…」）、工具规则、memory/skills 段仍由 runtime 提供；托管块只追加 instruction，不替换身份",
+      "modes": [
+        "append"
+      ],
+      "modesNote": "注入点是 AGENTS.md 托管块：runtime 声明其 OVERRIDE 默认行为，但宿主身份句仍在，所以只算追加；下一轮生效，无需重启 App",
+      "purgeKind": "append",
+      "replaceScope": "append",
+      "note": "桌面端无 CLI/启动参数；改 AGENTS.md 下一轮生效。replace/append 都落成追加托管块；全局文件超 32KB 会被 runtime 整段丢弃，正文按 28KB 裁剪",
+      "preferredMode": "append"
     }
   },
   "armorTarget": "https://api.deepseek.com/v1 · deepseek-flash",

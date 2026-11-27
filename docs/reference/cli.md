@@ -111,6 +111,14 @@ Web 的「规则文件」页支持切换「当前项目」与「全局目录」�
 
 项目通道不提供每个文件夹独立的人设；仍跟随全局或分家配置。其他执行器可能也读取同名 `AGENTS.md` / `CLAUDE.md`，同时开启项目与全局入口可能重复提供人设。
 
+### MiniMax Code（桌面端）
+
+MiniMax Code（MCode）没有 CLI，也没有能把 system prompt 传进去的启动参数。`agent-purge mcode` 会先按当前人设/模式刷新全局 `~/.minimax/AGENTS.md` 的托管块（并登记 `install`），再打开 App；`--ask` 不可用。
+
+注入点是 `AGENTS.md`：runtime 每轮重拼主 Agent 提示词时读取全局 `~/.minimax/AGENTS.md`（`$MINIMAX_DATA_DIR` 可改）与当前项目的 `AGENTS.md`，把内容作为 user instructions 注入并声明 OVERRIDE 默认行为。改完人设**下一轮生效，无需重启 App**；但宿主身份句与工具规则仍会保留。单文件上限 32KB，超限会被 runtime 整段丢弃，agent-purge 会把正文裁剪到 28KB 内。
+
+只写配置不打开 App：`agent-purge arm mcode --install`。只影响当前项目：`agent-purge project on mcode`。
+
 ## 暂停、撤销和卸载
 
 | 目的 | 命令 | 人设数据 |

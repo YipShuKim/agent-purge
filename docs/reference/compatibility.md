@@ -42,6 +42,10 @@
 - `opencode`（`opencode-ai` 1.x）与 `opencode2`（`@opencode/cli` 2.x）是不同接口，不能混用插件。
 - 不支持注入的闭源桌面入口不会标为注入成功；有些只能原样启动，有些会明确拒绝。
 
+### MiniMax Code（MCode）
+
+3.1.19（桌面端）无 CLI，也没有能传 system prompt 的启动参数。主 Agent 提示词由 `@mavis/local-runtime-v2` 的 `turn-system` 每轮重拼：全局 `~/.minimax/AGENTS.md`（`$MINIMAX_DATA_DIR` 可改）与项目 `<workspace>/AGENTS.md`（旧名 `CLAUDE.md` 优先）会被读取，前者上限 32KB，超限时 `readForPrompt` 直接返回 `undefined`（**整段丢弃**，而不是截断）。注入段前有 `INSTRUCTIONS_CONTEXT_PREAMBLE`，明确写「These instructions OVERRIDE any default behavior」，所以托管块具备覆盖默认行为的效力；但 `agents/mavis/PERSONA.md` 的身份句、工具规则、memory/skills 段仍由 runtime 提供，不是完整 system 替换，agent-purge 因此把 replace/append 都落成「给 AGENTS.md 追加托管块」，正文按 28KB 裁剪，卸载按 stash 原字节还原。本轮依据 runtime 静态断言（未抓真实请求体），不声称已净化。
+
 ### 内置安全条款实测（2026-11-14 全量重跑）
 
 「净化」到底删掉了什么，取决于宿主把安全条款写在哪。计数规则是**一行一条独立护栏指令**（拒答 / 内容政策 / 防注入 / 防泄密 / 权限门各算一条）。数据来自 2026-11-14 的一次全量重跑：17 家宿主 × 4 模式 = 68 次真实请求，隔离 HOME 跑真二进制、loopback 假 provider 抓请求体。
